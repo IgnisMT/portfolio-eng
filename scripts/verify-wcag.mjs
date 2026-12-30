@@ -35,7 +35,7 @@ const palettes = [
       'text-secondary': '#c0cce0',
       'text-muted': '#a4b3cb',
       'accent-primary (gold)': '#ecc882',
-      'accent-secondary (garnet-rose)': '#f5a3ae',
+      'accent-secondary (steel-teal)': '#8ec6d8',
       'status-online': '#82e6bc',
     },
     buttonPair: ['#f8fafc', '#7c1d2e'],

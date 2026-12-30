@@ -89,7 +89,7 @@ const filterTabs = [
                       class="aperture-media"
                     />
                   ) : project.visualVariant === 'data-svg' ? (
-                    /* AWS Glue / Athena / S3 Serverless Pipeline Visual */
+                    /* Animated AWS Glue / Athena / S3 Serverless Pipeline Visual */
                     <div
                       data-aperture-media
                       transition:name={`project-visual-${project.slug}`}
@@ -99,10 +99,17 @@ const filterTabs = [
                       <svg viewBox="0 0 600 375" class="w-full h-full max-w-[540px]" aria-hidden="true">
                         <defs>
                           <linearGradient id="awsFlow" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#7c1d2e" stop-opacity="0.4" />
+                            <stop offset="0%" stop-color="#8ec6d8" stop-opacity="0.45" />
                             <stop offset="50%" stop-color="#ecc882" stop-opacity="0.95" />
-                            <stop offset="100%" stop-color="#82e6bc" stop-opacity="0.85" />
+                            <stop offset="100%" stop-color="#82e6bc" stop-opacity="0.9" />
                           </linearGradient>
+                          <filter id="packetGlowAws" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feMerge>
+                              <feMergeNode in="blur" />
+                              <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                          </filter>
                         </defs>
                         <g stroke="rgba(164,179,203,0.12)" stroke-width="1">
                           <line x1="36" y1="80" x2="564" y2="80" />
@@ -110,66 +117,145 @@ const filterTabs = [
                           <line x1="36" y1="240" x2="564" y2="240" />
                           <line x1="36" y1="310" x2="564" y2="310" />
                         </g>
-                        <!-- Pipeline Nodes: S3 -> Glue -> Athena -> Streamlit -->
-                        <path d="M120 112 H480" stroke="url(#awsFlow)" stroke-width="2.5" stroke-dasharray="6 5" />
-                        <rect x="44" y="72" width="112" height="78" rx="12" fill="rgba(14,21,35,0.92)" stroke="rgba(236,200,130,0.45)" />
-                        <rect x="184" y="72" width="112" height="78" rx="12" fill="rgba(14,21,35,0.92)" stroke="rgba(245,163,174,0.42)" />
-                        <rect x="324" y="72" width="112" height="78" rx="12" fill="rgba(14,21,35,0.92)" stroke="rgba(236,200,130,0.45)" />
-                        <rect x="464" y="72" width="92" height="78" rx="12" fill="rgba(124,29,46,0.38)" stroke="#ecc882" />
+                        <!-- Animated Pipeline Conduit: S3 -> Glue -> Athena -> Streamlit -->
+                        <path id="awsPipePath" d="M100 112 H510" stroke="url(#awsFlow)" stroke-width="2.5" class="svg-flow-dash" fill="none" />
+                        <!-- Flowing Telemetry Packets -->
+                        <circle r="4.5" fill="#ecc882" filter="url(#packetGlowAws)" class="svg-motion-packet">
+                          <animateMotion dur="3.4s" repeatCount="indefinite" path="M100 112 H510" />
+                        </circle>
+                        <circle r="3.5" fill="#8ec6d8" filter="url(#packetGlowAws)" class="svg-motion-packet">
+                          <animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite" path="M100 112 H510" />
+                        </circle>
+
+                        <rect x="44" y="72" width="112" height="78" rx="12" fill="rgba(14,21,35,0.94)" stroke="rgba(236,200,130,0.48)" />
+                        <rect x="184" y="72" width="112" height="78" rx="12" fill="rgba(14,21,35,0.94)" stroke="rgba(142,198,216,0.48)" />
+                        <rect x="324" y="72" width="112" height="78" rx="12" fill="rgba(14,21,35,0.94)" stroke="rgba(236,200,130,0.48)" />
+                        <rect x="464" y="72" width="92" height="78" rx="12" fill="rgba(124,29,46,0.4)" stroke="#ecc882" />
                         <text x="100" y="116" text-anchor="middle" fill="#f0f4f8" font-family="monospace" font-size="14" font-weight="600">S3 LAKE</text>
-                        <text x="240" y="116" text-anchor="middle" fill="#f5a3ae" font-family="monospace" font-size="14" font-weight="600">GLUE</text>
+                        <text x="240" y="116" text-anchor="middle" fill="#8ec6d8" font-family="monospace" font-size="14" font-weight="600">GLUE</text>
                         <text x="380" y="116" text-anchor="middle" fill="#ecc882" font-family="monospace" font-size="14" font-weight="600">ATHENA</text>
                         <text x="510" y="116" text-anchor="middle" fill="#f0f4f8" font-family="monospace" font-size="13" font-weight="600">PLOTLY</text>
-                        <!-- 10-Chart Interactive Analytics Bars -->
+
+                        <!-- 10-Chart Live Interactive Analytics Bars -->
                         <g>
-                          <rect x="64" y="246" width="28" height="64" rx="5" fill="#7c1d2e" opacity="0.85" />
-                          <rect x="112" y="218" width="28" height="92" rx="5" fill="#ecc882" opacity="0.72" />
-                          <rect x="160" y="232" width="28" height="78" rx="5" fill="#c0cce0" opacity="0.45" />
-                          <rect x="208" y="192" width="28" height="118" rx="5" fill="#ecc882" opacity="0.92" />
-                          <rect x="256" y="206" width="28" height="104" rx="5" fill="#f5a3ae" opacity="0.7" />
-                          <rect x="304" y="176" width="28" height="134" rx="5" fill="#ecc882" />
-                          <rect x="352" y="212" width="28" height="98" rx="5" fill="#7c1d2e" opacity="0.9" />
-                          <rect x="400" y="186" width="28" height="124" rx="5" fill="#82e6bc" opacity="0.8" />
-                          <rect x="448" y="224" width="28" height="86" rx="5" fill="#c0cce0" opacity="0.55" />
-                          <rect x="496" y="198" width="28" height="112" rx="5" fill="#ecc882" opacity="0.82" />
+                          <rect x="64" y="246" width="28" height="64" rx="5" fill="#7c1d2e" opacity="0.88" class="svg-bar-pulse" style="animation-delay: 0s;" />
+                          <rect x="112" y="218" width="28" height="92" rx="5" fill="#ecc882" opacity="0.74" class="svg-bar-pulse" style="animation-delay: 0.3s;" />
+                          <rect x="160" y="232" width="28" height="78" rx="5" fill="#8ec6d8" opacity="0.62" class="svg-bar-pulse" style="animation-delay: 0.6s;" />
+                          <rect x="208" y="192" width="28" height="118" rx="5" fill="#ecc882" opacity="0.92" class="svg-bar-pulse" style="animation-delay: 0.9s;" />
+                          <rect x="256" y="206" width="28" height="104" rx="5" fill="#8ec6d8" opacity="0.82" class="svg-bar-pulse" style="animation-delay: 1.2s;" />
+                          <rect x="304" y="176" width="28" height="134" rx="5" fill="#ecc882" class="svg-bar-pulse" style="animation-delay: 1.5s;" />
+                          <rect x="352" y="212" width="28" height="98" rx="5" fill="#7c1d2e" opacity="0.92" class="svg-bar-pulse" style="animation-delay: 1.8s;" />
+                          <rect x="400" y="186" width="28" height="124" rx="5" fill="#82e6bc" opacity="0.82" class="svg-bar-pulse" style="animation-delay: 2.1s;" />
+                          <rect x="448" y="224" width="28" height="86" rx="5" fill="#8ec6d8" opacity="0.68" class="svg-bar-pulse" style="animation-delay: 2.4s;" />
+                          <rect x="496" y="198" width="28" height="112" rx="5" fill="#ecc882" opacity="0.84" class="svg-bar-pulse" style="animation-delay: 2.7s;" />
                         </g>
                       </svg>
                     </div>
                   ) : project.visualVariant === 'sql-svg' ? (
-                    /* SQL Server 3.7M Records & 12-Table Relational Visual */
+                    /* Live Animated SQL Server 3.7M Records & 12-Table Telemetry Visual */
                     <div
                       data-aperture-media
                       transition:name={`project-visual-${project.slug}`}
                       class="aperture-media flex items-center justify-center p-6"
-                      style="background: radial-gradient(circle at 30% 70%, var(--glow-primary), transparent 58%), linear-gradient(145deg, #080d18 0%, #121c30 100%);"
+                      style="background: radial-gradient(circle at 30% 70%, var(--glow-primary), transparent 58%), radial-gradient(circle at 75% 25%, rgba(142,198,216,0.12), transparent 52%), linear-gradient(145deg, #080d18 0%, #121c30 100%);"
                     >
                       <svg viewBox="0 0 600 375" class="w-full h-full max-w-[540px]" aria-hidden="true">
-                        <g stroke="rgba(236,200,130,0.28)" stroke-width="1.5" fill="none">
-                          <path d="M188 106 L300 185 L412 106" />
-                          <path d="M188 268 L300 185 L412 268" />
-                          <path d="M300 72 V298" stroke-dasharray="4 5" />
+                        <defs>
+                          <filter id="sqlPacketGlow" x="-60%" y="-60%" width="220%" height="220%">
+                            <feGaussianBlur stdDeviation="3.2" result="blur" />
+                            <feMerge>
+                              <feMergeNode in="blur" />
+                              <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                          </filter>
+                        </defs>
+
+                        <!-- Subtle Architectural Background Grid -->
+                        <g stroke="rgba(164,179,203,0.08)" stroke-width="1">
+                          <line x1="30" y1="185" x2="570" y2="185" />
+                          <line x1="300" y1="28" x2="300" y2="345" class="svg-flow-dash-slow" stroke="rgba(236,200,130,0.28)" />
                         </g>
+
+                        <!-- Animated Bus Conduits Connecting All 4 Modules to Central Core -->
+                        <g fill="none" stroke-width="1.8">
+                          <path d="M188 102 L262 158" stroke="rgba(236,200,130,0.45)" class="svg-flow-dash" />
+                          <path d="M412 102 L338 158" stroke="rgba(142,198,216,0.5)" class="svg-flow-dash" />
+                          <path d="M188 272 L262 214" stroke="rgba(130,230,188,0.48)" class="svg-flow-dash" />
+                          <path d="M412 272 L338 214" stroke="rgba(236,200,130,0.45)" class="svg-flow-dash" />
+                        </g>
+
+                        <!-- Live Data Packets Streaming Continuously Into Central 3.7M Core -->
+                        <circle r="4.5" fill="#ecc882" filter="url(#sqlPacketGlow)" class="svg-motion-packet">
+                          <animateMotion dur="2.3s" repeatCount="indefinite" path="M188 102 L268 162" />
+                        </circle>
+                        <circle r="4.5" fill="#8ec6d8" filter="url(#sqlPacketGlow)" class="svg-motion-packet">
+                          <animateMotion dur="2.6s" begin="0.5s" repeatCount="indefinite" path="M412 102 L332 162" />
+                        </circle>
+                        <circle r="4.5" fill="#82e6bc" filter="url(#sqlPacketGlow)" class="svg-motion-packet">
+                          <animateMotion dur="2.4s" begin="1.1s" repeatCount="indefinite" path="M188 272 L268 210" />
+                        </circle>
+                        <circle r="4.5" fill="#ecc882" filter="url(#sqlPacketGlow)" class="svg-motion-packet">
+                          <animateMotion dur="2.5s" begin="1.6s" repeatCount="indefinite" path="M412 272 L332 210" />
+                        </circle>
+                        <!-- Vertical Sync Pulse -->
+                        <circle r="3.5" fill="#8ec6d8" filter="url(#sqlPacketGlow)" class="svg-motion-packet">
+                          <animateMotion dur="3.2s" repeatCount="indefinite" path="M300 42 L300 136" />
+                        </circle>
+                        <circle r="3.5" fill="#ecc882" filter="url(#sqlPacketGlow)" class="svg-motion-packet">
+                          <animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path="M300 236 L300 332" />
+                        </circle>
+
+                        <!-- Pulsing Telemetry Aura Behind Central 3.7M Core -->
+                        <rect
+                          x="212"
+                          y="130"
+                          width="176"
+                          height="110"
+                          rx="18"
+                          fill="none"
+                          stroke="#ecc882"
+                          stroke-width="1.4"
+                          class="svg-core-pulse"
+                        />
+
                         <!-- Central Normalized Core -->
-                        <rect x="220" y="138" width="160" height="94" rx="14" fill="rgba(14,21,35,0.95)" stroke="#ecc882" stroke-width="2" />
-                        <text x="300" y="178" text-anchor="middle" fill="#ecc882" font-family="monospace" font-size="22" font-weight="700">3.7M ROWS</text>
-                        <text x="300" y="204" text-anchor="middle" fill="#c0cce0" font-family="monospace" font-size="12">T-SQL · 12 TABLES</text>
+                        <rect x="220" y="138" width="160" height="94" rx="14" fill="rgba(14,21,35,0.96)" stroke="#ecc882" stroke-width="2" />
+                        <text x="300" y="176" text-anchor="middle" fill="#ecc882" font-family="monospace" font-size="22" font-weight="700">3.7M ROWS</text>
+                        <text x="300" y="201" text-anchor="middle" fill="#c0cce0" font-family="monospace" font-size="12">T-SQL · 12 TABLES</text>
+                        <!-- Live Sync Indicator Bar Inside Core -->
+                        <rect x="252" y="213" width="96" height="4" rx="2" fill="rgba(142,198,216,0.22)" />
+                        <rect x="252" y="213" width="38" height="4" rx="2" fill="#82e6bc" class="svg-motion-packet">
+                          <animate attributeName="x" values="252;310;252" dur="2.8s" repeatCount="indefinite" />
+                        </rect>
 
                         <!-- Satellite Schema Nodes -->
-                        <rect x="46" y="66" width="142" height="72" rx="10" fill="rgba(14,21,35,0.9)" stroke="rgba(164,179,203,0.35)" />
-                        <text x="117" y="106" text-anchor="middle" fill="#f0f4f8" font-family="monospace" font-size="12">CURSORS / ETL</text>
+                        <g class="svg-node-glow" style="animation-delay: 0s;">
+                          <rect x="46" y="66" width="142" height="72" rx="10" fill="rgba(14,21,35,0.92)" stroke="rgba(236,200,130,0.45)" />
+                          <circle cx="64" cy="84" r="3.5" fill="#ecc882" />
+                          <text x="117" y="108" text-anchor="middle" fill="#f0f4f8" font-family="monospace" font-size="12" font-weight="600">CURSORS / ETL</text>
+                        </g>
 
-                        <rect x="412" y="66" width="142" height="72" rx="10" fill="rgba(14,21,35,0.9)" stroke="rgba(245,163,174,0.4)" />
-                        <text x="483" y="106" text-anchor="middle" fill="#f5a3ae" font-family="monospace" font-size="12">STORED PROCS</text>
+                        <g class="svg-node-glow" style="animation-delay: 0.8s;">
+                          <rect x="412" y="66" width="142" height="72" rx="10" fill="rgba(14,21,35,0.92)" stroke="rgba(142,198,216,0.5)" />
+                          <circle cx="430" cy="84" r="3.5" fill="#8ec6d8" />
+                          <text x="483" y="108" text-anchor="middle" fill="#8ec6d8" font-family="monospace" font-size="12" font-weight="600">STORED PROCS</text>
+                        </g>
 
-                        <rect x="46" y="236" width="142" height="72" rx="10" fill="rgba(14,21,35,0.9)" stroke="rgba(130,230,188,0.4)" />
-                        <text x="117" y="276" text-anchor="middle" fill="#82e6bc" font-family="monospace" font-size="12">ACID INTEGRITY</text>
+                        <g class="svg-node-glow" style="animation-delay: 1.6s;">
+                          <rect x="46" y="236" width="142" height="72" rx="10" fill="rgba(14,21,35,0.92)" stroke="rgba(130,230,188,0.48)" />
+                          <circle cx="64" cy="254" r="3.5" fill="#82e6bc" />
+                          <text x="117" y="278" text-anchor="middle" fill="#82e6bc" font-family="monospace" font-size="12" font-weight="600">ACID INTEGRITY</text>
+                        </g>
 
-                        <rect x="412" y="236" width="142" height="72" rx="10" fill="rgba(124,29,46,0.36)" stroke="rgba(236,200,130,0.45)" />
-                        <text x="483" y="276" text-anchor="middle" fill="#f0f4f8" font-family="monospace" font-size="12">DATA DICTIONARY</text>
+                        <g class="svg-node-glow" style="animation-delay: 2.4s;">
+                          <rect x="412" y="236" width="142" height="72" rx="10" fill="rgba(124,29,46,0.38)" stroke="rgba(236,200,130,0.48)" />
+                          <circle cx="430" cy="254" r="3.5" fill="#ecc882" />
+                          <text x="483" y="278" text-anchor="middle" fill="#f0f4f8" font-family="monospace" font-size="12" font-weight="600">DATA DICTIONARY</text>
+                        </g>
                       </svg>
                     </div>
                   ) : (
-                    /* Enterprise .NET / Azure / NutriAI / Java Threads Visual */
+                    /* Animated Enterprise .NET / Azure / NutriAI / Java Threads Visual */
                     <div
                       data-aperture-media
                       transition:name={`project-visual-${project.slug}`}
@@ -182,21 +268,27 @@ const filterTabs = [
                           <line x1="40" y1="185" x2="560" y2="185" />
                           <line x1="40" y1="280" x2="560" y2="280" />
                         </g>
-                        <!-- 3 Parallel Engineering Tracks -->
-                        <rect x="48" y="54" width="504" height="74" rx="14" fill="rgba(14,21,35,0.92)" stroke="rgba(236,200,130,0.42)" />
-                        <circle cx="82" cy="91" r="7" fill="#ecc882" />
+                        <!-- 3 Parallel Engineering Tracks with Live Activity Pulses -->
+                        <rect x="48" y="54" width="504" height="74" rx="14" fill="rgba(14,21,35,0.94)" stroke="rgba(236,200,130,0.45)" />
+                        <circle cx="82" cy="91" r="6.5" fill="#ecc882" class="svg-node-glow" />
                         <text x="106" y="88" fill="#f0f4f8" font-family="monospace" font-size="14" font-weight="600">ASP.NET CORE · C# · AZURE · MONGODB</text>
                         <text x="106" y="108" fill="#a4b3cb" font-family="monospace" font-size="11">E-COMMERCE // PHARMACY // DIGITAL LIBRARY</text>
 
-                        <rect x="48" y="150" width="504" height="74" rx="14" fill="rgba(14,21,35,0.92)" stroke="rgba(245,163,174,0.42)" />
-                        <circle cx="82" cy="187" r="7" fill="#f5a3ae" />
-                        <text x="106" y="184" fill="#f0f4f8" font-family="monospace" font-size="14" font-weight="600">NUTRIAI · PYTHON NLP ENGINE</text>
+                        <rect x="48" y="150" width="504" height="74" rx="14" fill="rgba(14,21,35,0.94)" stroke="rgba(142,198,216,0.48)" />
+                        <circle cx="82" cy="187" r="6.5" fill="#8ec6d8" class="svg-node-glow" style="animation-delay: 1s;" />
+                        <text x="106" y="184" fill="#8ec6d8" font-family="monospace" font-size="14" font-weight="600">NUTRIAI · PYTHON NLP ENGINE</text>
                         <text x="106" y="204" fill="#a4b3cb" font-family="monospace" font-size="11">COSTA RICA NUTRITIONAL CONVERSATIONAL ASSISTANT</text>
 
-                        <rect x="48" y="246" width="504" height="74" rx="14" fill="rgba(124,29,46,0.3)" stroke="rgba(130,230,188,0.45)" />
-                        <circle cx="82" cy="283" r="7" fill="#82e6bc" />
+                        <rect x="48" y="246" width="504" height="74" rx="14" fill="rgba(124,29,46,0.34)" stroke="rgba(130,230,188,0.48)" />
+                        <circle cx="82" cy="283" r="6.5" fill="#82e6bc" class="svg-node-glow" style="animation-delay: 2s;" />
                         <text x="106" y="280" fill="#f0f4f8" font-family="monospace" font-size="14" font-weight="600">JAVA MULTITHREADED RAILWAY SIM</text>
                         <text x="106" y="300" fill="#c0cce0" font-family="monospace" font-size="11">OOP CONCURRENCY // REAL-TIME COLLISION CONTROL</text>
+
+                        <!-- Animated Live Thread Signal Moving Along Bottom Track -->
+                        <line x1="106" y1="312" x2="520" y2="312" stroke="rgba(130,230,188,0.22)" stroke-width="2" />
+                        <rect x="106" y="310" width="46" height="4" rx="2" fill="#82e6bc" class="svg-motion-packet">
+                          <animate attributeName="x" values="106;474;106" dur="4s" repeatCount="indefinite" />
+                        </rect>
                       </svg>
                     </div>
                   )}

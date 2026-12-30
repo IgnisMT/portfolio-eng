@@ -70,13 +70,13 @@ const navItems = [
 
     <!-- Controls: Socials, Command Palette, Language, Theme, Mobile Menu -->
     <div class="flex items-center gap-2">
-      <!-- Quick GitHub & LinkedIn Icon Links -->
+      <!-- Quick GitHub & LinkedIn Icon Links with Orbital Rim Shimmer -->
       <a
         href={profile.contact.github}
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden xl:inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors hover:border-[var(--border-strong)]"
-        style="background-color: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+        data-magnetic
+        class="social-orb-btn hidden xl:inline-flex w-9 h-9 rounded-full"
         aria-label="GitHub (IgnisMT)"
         title="GitHub — IgnisMT"
       >
@@ -87,8 +87,8 @@ const navItems = [
         href={profile.contact.linkedin}
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden xl:inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors hover:border-[var(--border-strong)]"
-        style="background-color: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+        data-magnetic
+        class="social-orb-btn hidden xl:inline-flex w-9 h-9 rounded-full"
         aria-label="LinkedIn"
         title="LinkedIn — Michael Tenorio Figueroa"
       >
