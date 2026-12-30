@@ -42,6 +42,71 @@
     background-color: var(--accent-surface);
     color: var(--accent-on-surface);
   }
+
+  /* Theme-Matched Accessible Scrollbars (Chrome/Edge/Safari pill + Firefox fallback) */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) var(--bg-base);
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--bg-base);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--bg-elevated);
+    border: 2px solid var(--bg-base);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent-surface);
+    box-shadow: inset 0 0 0 1px var(--accent-primary);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background-color: var(--bg-base);
+  }
+}
+
+/* Compact Matching Scrollbar Inside Modals (Command Palette) */
+.modal-scroll {
+  overscroll-behavior: contain;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .modal-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) var(--bg-surface);
+  }
+}
+
+.modal-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-scroll::-webkit-scrollbar-track {
+  background-color: var(--bg-surface);
+}
+
+.modal-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--bg-surface);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.modal-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent-surface);
+  box-shadow: inset 0 0 0 1px var(--accent-primary);
 }
 
 /* Skip to main content (Accessibility) */

@@ -32,6 +32,7 @@ export default function CommandPalette({ locale }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [currentPalette, setCurrentPalette] = useState<PaletteId>(profile.defaultPalette);
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     const syncPalette = () => {
@@ -65,9 +66,27 @@ export default function CommandPalette({ locale }: Props) {
     if (open) {
       setQuery('');
       setActiveIndex(0);
+      window.setLenisPaused?.(true);
+      document.body.style.overflow = 'hidden';
       window.setTimeout(() => inputRef.current?.focus(), 30);
+    } else {
+      window.setLenisPaused?.(false);
+      document.body.style.overflow = '';
     }
+
+    return () => {
+      window.setLenisPaused?.(false);
+      document.body.style.overflow = '';
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const activeEl = itemRefs.current[activeIndex];
+    if (activeEl) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex, open]);
 
   const navigateSection = (id: string) => {
     setOpen(false);
@@ -280,8 +299,11 @@ export default function CommandPalette({ locale }: Props) {
           </button>
         </div>
 
-        {/* Command Results */}
-        <div className="max-h-[58vh] overflow-y-auto p-2 space-y-3">
+        {/* Command Results (native mouse-wheel scrollable, isolated from Lenis) */}
+        <div
+          data-lenis-prevent
+          className="modal-scroll max-h-[58vh] overflow-y-auto p-2 space-y-3"
+        >
           {filtered.length === 0 ? (
             <p className="py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               {copy.cmd.noResults}
@@ -309,6 +331,9 @@ export default function CommandPalette({ locale }: Props) {
                     return (
                       <button
                         key={item.id}
+                        ref={(el) => {
+                          itemRefs.current[globalIdx] = el;
+                        }}
                         type="button"
                         onMouseEnter={() => setActiveIndex(globalIdx)}
                         onClick={item.run}
