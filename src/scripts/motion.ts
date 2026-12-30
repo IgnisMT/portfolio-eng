@@ -194,24 +194,323 @@ function initActiveSectionObserver() {
   activeCleanups.push(() => observer.disconnect());
 }
 
-function initOptionalAmbientVideos() {
+function initOptionalAmbientVideos(prefersReduced: boolean) {
   // Gracefully show ambient videos only if user drops their Google Flow MP4/WebM into /public/videos/
   const videos = document.querySelectorAll<HTMLVideoElement>('video[data-optional-video]');
   videos.forEach((video) => {
+    let loaded = false;
     const onReady = () => {
+      loaded = true;
       video.classList.remove('opacity-0');
       video.classList.add('opacity-100');
+      if (prefersReduced) {
+        video.pause();
+      } else {
+        video.play().catch(() => {});
+      }
     };
     const onError = () => {
       video.remove();
     };
-    video.addEventListener('canplay', onReady, { once: true });
-    video.addEventListener('error', onError, { once: true });
+    if (video.readyState >= 2) {
+      onReady();
+    } else {
+      video.addEventListener('canplay', onReady, { once: true });
+      video.addEventListener('error', onError, { once: true });
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!loaded || prefersReduced) return;
+        if (entries[0]?.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(video);
+
     activeCleanups.push(() => {
+      io.disconnect();
       video.removeEventListener('canplay', onReady);
       video.removeEventListener('error', onError);
+      video.pause();
     });
   });
+}
+
+function initCinematicApertureMedia(prefersReduced: boolean) {
+  const win = document.querySelector<HTMLElement>('[data-cinematic-window]');
+  if (!win) return;
+
+  const canvas = win.querySelector<HTMLCanvasElement>('[data-aperture-canvas]');
+  const video = win.querySelector<HTMLVideoElement>('[data-aperture-video]');
+  const toggleBtn = win.querySelector<HTMLButtonElement>('[data-aperture-toggle]');
+  const statusBadge = win.querySelector<HTMLElement>('[data-aperture-status-badge]');
+  const statusText = win.querySelector<HTMLElement>('[data-aperture-status-text]');
+  const dropHint = win.querySelector<HTMLElement>('[data-aperture-drop-hint]');
+
+  let userPaused = prefersReduced;
+  let inViewport = false;
+  let hasRealVideo = false;
+  let rafId = 0;
+  let time = 0;
+
+  const readPaletteColors = () => {
+    const styles = getComputedStyle(document.documentElement);
+    return {
+      gold: styles.getPropertyValue('--accent-primary').trim() || '#ecc882',
+      secondary: styles.getPropertyValue('--accent-secondary').trim() || '#b6a6e8',
+      surface: styles.getPropertyValue('--accent-surface').trim() || '#7c1d2e',
+    };
+  };
+
+  let paletteColors = readPaletteColors();
+  const onPaletteChange = () => {
+    paletteColors = readPaletteColors();
+    if (!hasRealVideo) drawCanvasFrame(0);
+  };
+  window.addEventListener('portfolio:palette-change', onPaletteChange);
+  window.addEventListener('portfolio:theme-change', onPaletteChange);
+  activeCleanups.push(() => {
+    window.removeEventListener('portfolio:palette-change', onPaletteChange);
+    window.removeEventListener('portfolio:theme-change', onPaletteChange);
+  });
+
+  // Procedural 60fps Volumetric Depth Preview (replaces seamlessly when MP4 exists)
+  const ctx = canvas?.getContext('2d');
+  const motes = Array.from({ length: 34 }, (_, i) => ({
+    x: ((i * 73) % 100) / 100,
+    y: ((i * 41) % 100) / 100,
+    r: 1.1 + (i % 4) * 0.75,
+    speed: 0.008 + (i % 5) * 0.004,
+    phase: i * 0.9,
+    alt: i % 3 === 0,
+  }));
+
+  const resizeCanvas = () => {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  };
+
+  const drawCanvasFrame = (dt: number) => {
+    if (!canvas || !ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    time += dt;
+
+    // Deep midnight base
+    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+    bgGrad.addColorStop(0, '#050912');
+    bgGrad.addColorStop(0.5, '#0b1222');
+    bgGrad.addColorStop(1, '#060a14');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Volumetric drifting atmospheric orbs
+    const orbs = [
+      {
+        cx: w * (0.28 + Math.sin(time * 0.32) * 0.08),
+        cy: h * (0.42 + Math.cos(time * 0.26) * 0.09),
+        r: Math.max(w, h) * 0.36,
+        color: paletteColors.surface,
+        alpha: 0.32,
+      },
+      {
+        cx: w * (0.72 + Math.cos(time * 0.28) * 0.09),
+        cy: h * (0.56 + Math.sin(time * 0.34) * 0.08),
+        r: Math.max(w, h) * 0.32,
+        color: paletteColors.secondary,
+        alpha: 0.16,
+      },
+      {
+        cx: w * (0.52 + Math.sin(time * 0.21 + 1.4) * 0.11),
+        cy: h * (0.34 + Math.cos(time * 0.25) * 0.07),
+        r: Math.max(w, h) * 0.28,
+        color: paletteColors.gold,
+        alpha: 0.14,
+      },
+    ];
+
+    for (const orb of orbs) {
+      ctx.save();
+      ctx.globalAlpha = orb.alpha;
+      const rg = ctx.createRadialGradient(orb.cx, orb.cy, 0, orb.cx, orb.cy, orb.r);
+      rg.addColorStop(0, orb.color);
+      rg.addColorStop(1, 'transparent');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // Layered precision optical wave ribbons (3 depth strata)
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.save();
+      ctx.beginPath();
+      const baseY = h * (0.34 + layer * 0.17);
+      const amp = h * (0.045 + layer * 0.015);
+      const freq = 0.0024 + layer * 0.0007;
+      const speed = (layer % 2 === 0 ? 1 : -0.8) * (0.45 + layer * 0.18);
+
+      for (let x = 0; x <= w; x += 20) {
+        const y =
+          baseY +
+          Math.sin(x * freq + time * speed + layer * 1.4) * amp +
+          Math.cos(x * freq * 0.55 - time * speed * 0.7) * (amp * 0.5);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      ctx.strokeStyle = layer === 1 ? paletteColors.secondary : paletteColors.gold;
+      ctx.globalAlpha = layer === 1 ? 0.34 : 0.28;
+      ctx.lineWidth = layer === 0 ? 1.8 : 1.3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle floating optical dust motes
+    for (const m of motes) {
+      const mx = ((m.x + time * m.speed * 0.35) % 1) * w;
+      const my = (m.y + Math.sin(time * 0.5 + m.phase) * 0.03) * h;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+      ctx.fillStyle = m.alt ? paletteColors.secondary : paletteColors.gold;
+      ctx.globalAlpha = 0.25 + (Math.sin(time * 0.9 + m.phase) + 1) * 0.2;
+      ctx.fill();
+      ctx.restore();
+    }
+  };
+
+  let lastTs = 0;
+  const loop = (ts: number) => {
+    if (userPaused || !inViewport || hasRealVideo) {
+      rafId = 0;
+      return;
+    }
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+    drawCanvasFrame(dt);
+    rafId = window.requestAnimationFrame(loop);
+  };
+
+  const syncPlayback = () => {
+    const shouldPlay = inViewport && !userPaused;
+    if (hasRealVideo && video) {
+      if (shouldPlay) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      return;
+    }
+
+    if (shouldPlay) {
+      if (!rafId) {
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(loop);
+      }
+    } else if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  resizeCanvas();
+  drawCanvasFrame(0);
+  const onResize = () => {
+    resizeCanvas();
+    if (!hasRealVideo) drawCanvasFrame(0);
+  };
+  window.addEventListener('resize', onResize, { passive: true });
+  activeCleanups.push(() => {
+    window.removeEventListener('resize', onResize);
+    if (rafId) window.cancelAnimationFrame(rafId);
+  });
+
+  // Auto-detect real Google Flow MP4 (showcase-reel.mp4 -> hero-ambient.mp4 -> Canvas preview)
+  if (video) {
+    let triedFallback = false;
+    const onVideoReady = () => {
+      hasRealVideo = true;
+      win.setAttribute('data-mode', 'video');
+      video.classList.remove('opacity-0');
+      video.classList.add('opacity-100');
+      if (canvas) canvas.style.display = 'none';
+      if (statusBadge && statusText) {
+        statusText.textContent = statusBadge.getAttribute('data-label-video') || 'LIVE VIDEO';
+      }
+      if (dropHint) dropHint.style.display = 'none';
+      syncPlayback();
+    };
+    const onVideoMissing = () => {
+      const fallbackSrc = video.getAttribute('data-fallback-src');
+      if (!triedFallback && fallbackSrc) {
+        triedFallback = true;
+        video.src = fallbackSrc;
+        video.load();
+        return;
+      }
+      video.remove();
+    };
+    video.addEventListener('canplay', onVideoReady, { once: true });
+    video.addEventListener('error', onVideoMissing);
+    activeCleanups.push(() => {
+      video.removeEventListener('canplay', onVideoReady);
+      video.removeEventListener('error', onVideoMissing);
+      video.pause();
+    });
+  }
+
+  // Pause when out of viewport to save CPU/battery
+  const io = new IntersectionObserver(
+    (entries) => {
+      inViewport = Boolean(entries[0]?.isIntersecting);
+      syncPlayback();
+    },
+    { threshold: 0.08 }
+  );
+  io.observe(win);
+  activeCleanups.push(() => io.disconnect());
+
+  // Accessible WCAG 2.2.2 Pause/Resume Button
+  if (toggleBtn) {
+    const pauseIcon = toggleBtn.querySelector<SVGElement>('[data-aperture-icon-pause]');
+    const playIcon = toggleBtn.querySelector<SVGElement>('[data-aperture-icon-play]');
+    const labelEl = toggleBtn.querySelector<HTMLElement>('[data-aperture-toggle-label]');
+
+    const updateToggleUI = () => {
+      win.setAttribute('data-paused', userPaused ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      if (pauseIcon && playIcon) {
+        pauseIcon.classList.toggle('hidden', userPaused);
+        playIcon.classList.toggle('hidden', !userPaused);
+      }
+      if (labelEl) {
+        labelEl.textContent = userPaused
+          ? toggleBtn.getAttribute('data-label-resume') || 'Resume'
+          : toggleBtn.getAttribute('data-label-pause') || 'Pause';
+      }
+    };
+
+    updateToggleUI();
+    const onToggle = () => {
+      userPaused = !userPaused;
+      updateToggleUI();
+      syncPlayback();
+    };
+    toggleBtn.addEventListener('click', onToggle);
+    activeCleanups.push(() => toggleBtn.removeEventListener('click', onToggle));
+  }
 }
 
 export function setLenisPaused(paused: boolean) {
@@ -236,7 +535,12 @@ export function initPortfolioMotion() {
   initSurfaceCardGlow();
   initCopyEmailButtons();
   initActiveSectionObserver();
-  initOptionalAmbientVideos();
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchPointer = window.matchMedia('(pointer: coarse)').matches;
+
+  initOptionalAmbientVideos(prefersReduced);
+  initCinematicApertureMedia(prefersReduced);
 
   // Anchor clicks use smooth scroll helper
   const anchorLinks = document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]');
@@ -252,9 +556,6 @@ export function initPortfolioMotion() {
     link.addEventListener('click', onClick);
     activeCleanups.push(() => link.removeEventListener('click', onClick));
   });
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isTouchPointer = window.matchMedia('(pointer: coarse)').matches;
 
   // Scroll Progress Rail works cleanly even with reduced motion (pure state indicator)
   const railFill = document.getElementById('scroll-rail-fill');
@@ -431,6 +732,98 @@ export function initPortfolioMotion() {
           }
         );
       }
+    }
+
+    // ------------------------------------------------------------------
+    // 2B. CINEMATIC EXPANDING VIDEO APERTURE PARALLAX
+    // ------------------------------------------------------------------
+    const cinematicStage = document.querySelector<HTMLElement>('[data-cinematic-stage]');
+    if (cinematicStage) {
+      const apertureWin = cinematicStage.querySelector<HTMLElement>('[data-cinematic-window]');
+      const apertureMedia = cinematicStage.querySelector<HTMLElement>('[data-cinematic-media]');
+      const centerLayer = cinematicStage.querySelector<HTMLElement>('[data-cinematic-layer="center"]');
+      const pill1 = cinematicStage.querySelector<HTMLElement>('[data-cinematic-layer="pill-1"]');
+      const pill2 = cinematicStage.querySelector<HTMLElement>('[data-cinematic-layer="pill-2"]');
+      const pill3 = cinematicStage.querySelector<HTMLElement>('[data-cinematic-layer="pill-3"]');
+
+      if (apertureWin) {
+        gsap.fromTo(
+          apertureWin,
+          {
+            scale: 0.88,
+            clipPath: 'inset(7% 8% 7% 8% round 32px)',
+          },
+          {
+            scale: 1,
+            clipPath: 'inset(0% 0% 0% 0% round 24px)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: cinematicStage,
+              start: 'top 88%',
+              end: 'center center',
+              scrub: 0.65,
+            },
+          }
+        );
+      }
+
+      if (apertureMedia) {
+        gsap.fromTo(
+          apertureMedia,
+          { yPercent: -10, scale: 1.12 },
+          {
+            yPercent: 10,
+            scale: 1.0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: cinematicStage,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      }
+
+      if (centerLayer) {
+        gsap.fromTo(
+          centerLayer,
+          { y: 28 },
+          {
+            y: -24,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: cinematicStage,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      }
+
+      const pills = [
+        { el: pill1, fromY: 22, toY: -12 },
+        { el: pill2, fromY: 36, toY: -20 },
+        { el: pill3, fromY: 16, toY: -8 },
+      ];
+      pills.forEach(({ el, fromY, toY }) => {
+        if (!el) return;
+        gsap.fromTo(
+          el,
+          { y: fromY },
+          {
+            y: toY,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: cinematicStage,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      });
     }
 
     // ------------------------------------------------------------------
