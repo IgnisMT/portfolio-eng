@@ -17,6 +17,7 @@ declare global {
     setPortfolioPalette?: (palette: PaletteId) => void;
     openCommandPalette?: () => void;
     scrollToSection?: (selector: string) => void;
+    setLenisPaused?: (paused: boolean) => void;
   }
 }
 
@@ -213,6 +214,15 @@ function initOptionalAmbientVideos() {
   });
 }
 
+export function setLenisPaused(paused: boolean) {
+  if (!activeLenis) return;
+  if (paused) {
+    activeLenis.stop();
+  } else {
+    activeLenis.start();
+  }
+}
+
 export function initPortfolioMotion() {
   cleanupMotion();
 
@@ -220,6 +230,7 @@ export function initPortfolioMotion() {
   window.togglePortfolioTheme = togglePortfolioTheme;
   window.setPortfolioPalette = setPortfolioPalette;
   window.scrollToSection = scrollToSection;
+  window.setLenisPaused = setLenisPaused;
 
   initLiveCostaRicaClock();
   initSurfaceCardGlow();
