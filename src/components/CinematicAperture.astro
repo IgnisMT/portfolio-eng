@@ -21,39 +21,40 @@ const copy = ui[locale].aperture;
     <div
       data-cinematic-window
       data-paused="false"
-      data-mode="preview"
+      data-mode="video"
       class="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] rounded-3xl overflow-hidden border flex flex-col justify-between p-6 sm:p-10 lg:p-12"
       style="border-color: var(--border-strong); background-color: #070b14; box-shadow: 0 36px 100px -36px rgba(0, 0, 0, 0.72);"
     >
-      <!-- Inner Counter-Parallax Media Plane (Procedural 60fps Canvas + Auto-Detected MP4 Video) -->
+      <!-- Inner Counter-Parallax Media Plane (Real Google Flow MP4 + Canvas Fallback) -->
       <div
         data-cinematic-media
         class="absolute -inset-y-12 inset-x-0 pointer-events-none select-none will-change-transform"
         aria-hidden="true"
       >
-        <!-- Procedural 60fps Atmospheric Preview (auto-stops when real MP4 is loaded) -->
+        <!-- Procedural 60fps Fallback Canvas (hidden by default when real MP4 plays) -->
         <canvas
           data-aperture-canvas
-          class="w-full h-full block"
+          class="hidden w-full h-full"
         ></canvas>
 
-        <!-- Real Video Slot: uses showcase-reel.mp4 if present, else hero-ambient.mp4, else 60fps Canvas preview -->
+        <!-- Real Veo 3.1 Video Loop (/public/videos/showcase-reel.mp4) -->
         <video
           data-aperture-video
           data-fallback-src="/videos/hero-ambient.mp4"
           src="/videos/showcase-reel.mp4"
+          autoplay
           muted
           loop
           playsinline
-          preload="metadata"
-          class="opacity-0 transition-opacity duration-1000 absolute inset-0 w-full h-full object-cover"
+          preload="auto"
+          class="absolute inset-0 w-full h-full object-cover opacity-100"
         ></video>
 
-        <!-- Architectural Micro-Grid & High-Contrast Scrim (guarantees > 12:1 WCAG AAA text over any video) -->
-        <div class="absolute inset-0 bg-architectural-grid opacity-35"></div>
+        <!-- Architectural Micro-Grid & Balanced High-Contrast Scrim (> 12:1 WCAG AAA text over video) -->
+        <div class="absolute inset-0 bg-architectural-grid opacity-25"></div>
         <div
           class="absolute inset-0"
-          style="background: radial-gradient(circle at 50% 45%, rgba(7, 11, 20, 0.42) 0%, rgba(7, 11, 20, 0.82) 88%);"
+          style="background: radial-gradient(circle at 50% 45%, rgba(7, 11, 20, 0.34) 0%, rgba(7, 11, 20, 0.76) 90%);"
         ></div>
       </div>
 
@@ -76,7 +77,7 @@ const copy = ui[locale].aperture;
             style="background-color: rgba(14, 21, 35, 0.85); color: #f0f4f8; border: 1px solid rgba(163, 178, 202, 0.24);"
           >
             <span class="w-2 h-2 rounded-full status-dot-pulse" style="background-color: #82e6bc;" aria-hidden="true"></span>
-            <span data-aperture-status-text>{copy.badgePreview}</span>
+            <span data-aperture-status-text>{copy.badgeVideo}</span>
           </span>
         </div>
 
@@ -167,7 +168,7 @@ const copy = ui[locale].aperture;
 
         <p
           data-aperture-drop-hint
-          class="text-center font-mono-tech text-[11px]"
+          class="hidden text-center font-mono-tech text-[11px]"
           style="color: #b4c2d8;"
         >
           {copy.dropHint}
