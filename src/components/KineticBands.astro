@@ -1,0 +1,70 @@
+---
+import { profile, type Locale } from '@/data/profile';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const topItems = [...profile.kineticBands.top[locale], ...profile.kineticBands.top[locale]];
+const bottomItems = [...profile.kineticBands.bottom[locale], ...profile.kineticBands.bottom[locale]];
+---
+
+<section
+  data-kinetic-section
+  aria-label="Engineering pillars"
+  class="py-10 sm:py-12 border-y overflow-hidden select-none"
+  style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+>
+  <div class="space-y-4">
+    <!-- Top Kinetic Band (glides left on scroll) -->
+    <div
+      data-kinetic-band="left"
+      class="flex items-center gap-8 whitespace-nowrap will-change-transform"
+    >
+      {
+        topItems.map((item) => (
+          <span class="inline-flex items-center gap-8">
+            <span
+              class="font-display font-bold text-xl sm:text-2xl lg:text-3xl tracking-tight"
+              style="color: var(--text-primary);"
+            >
+              {item}
+            </span>
+            <span
+              class="w-2 h-2 rounded-full shrink-0"
+              style="background-color: var(--accent-primary);"
+              aria-hidden="true"
+            ></span>
+          </span>
+        ))
+      }
+    </div>
+
+    <!-- Bottom Kinetic Band (glides right in counter-parallax on scroll) -->
+    <div
+      data-kinetic-band="right"
+      class="flex items-center gap-8 whitespace-nowrap will-change-transform"
+    >
+      {
+        bottomItems.map((item) => (
+          <span class="inline-flex items-center gap-8">
+            <span
+              class="font-mono-tech font-medium text-sm sm:text-base tracking-[0.18em]"
+              style="color: var(--accent-secondary);"
+            >
+              {item}
+            </span>
+            <span
+              class="text-xs font-mono-tech"
+              style="color: var(--text-muted);"
+              aria-hidden="true"
+            >
+              //
+            </span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>

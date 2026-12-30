@@ -1,0 +1,213 @@
+---
+import { profile, type Locale, type ProjectItem } from '@/data/profile';
+import { ui, t } from '@/data/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Navbar from '@/components/Navbar.astro';
+import Footer from '@/components/Footer.astro';
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  locale: Locale;
+  project: ProjectItem;
+}
+
+const { locale, project } = Astro.props;
+const copy = ui[locale];
+const homeUrl = locale === 'es' ? '/#projects' : '/en/#projects';
+const alternateUrl =
+  locale === 'es' ? `/en/projects/${project.slug}` : `/proyectos/${project.slug}`;
+
+const currentIdx = profile.projects.findIndex((p) => p.slug === project.slug);
+const nextProject = profile.projects[(currentIdx + 1) % profile.projects.length];
+const nextHref =
+  locale === 'es' ? `/proyectos/${nextProject.slug}` : `/en/projects/${nextProject.slug}`;
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${t(project.title, locale)} — ${profile.identity.fullName}`}
+  description={t(project.summary, locale)}
+>
+  <Navbar locale={locale} isDetailPage={true} alternateUrl={alternateUrl} />
+
+  <main id="main-content" class="pt-28 pb-24 sm:pt-36">
+    <article class="max-w-5xl mx-auto px-5 sm:px-8 space-y-12">
+      <!-- Back Link -->
+      <a
+        href={homeUrl}
+        class="inline-flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider transition-colors hover:underline underline-offset-4"
+        style="color: var(--accent-primary);"
+      >
+        <Icon name="arrow-left" class="w-4 h-4" />
+        <span>{copy.projects.backHome}</span>
+      </a>
+
+      <!-- Case Study Header -->
+      <header class="space-y-6">
+        <div class="flex flex-wrap items-center gap-3 font-mono-tech text-xs">
+          <span
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold"
+            style="background-color: var(--accent-surface); color: var(--accent-on-surface);"
+          >
+            <Icon name={project.icon} class="w-3.5 h-3.5" />
+            <span>{project.year}</span>
+          </span>
+          <span style="color: var(--accent-secondary);">{t(project.role, locale)}</span>
+        </div>
+
+        <h1
+          transition:name={`project-title-${project.slug}`}
+          class="font-display font-bold text-3xl sm:text-5xl leading-[1.1]"
+          style="color: var(--text-primary);"
+        >
+          {t(project.title, locale)}
+        </h1>
+
+        <p class="text-lg sm:text-xl leading-relaxed" style="color: var(--text-secondary);">
+          {t(project.summary, locale)}
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-3 pt-1">
+          {project.liveUrl && (
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="btn-primary text-sm">
+              <span>{copy.projects.liveDemo}</span>
+              <Icon name="external-link" class="w-4 h-4" />
+            </a>
+          )}
+          {project.repoUrl && (
+            <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary text-sm">
+              <Icon name="github" class="w-4 h-4 text-[var(--accent-primary)]" />
+              <span>{copy.projects.sourceCode}</span>
+              <Icon name="arrow-up-right" class="w-4 h-4" />
+            </a>
+          )}
+        </div>
+      </header>
+
+      <!-- Hero Visual Frame with Shared View Transition -->
+      <div class="aperture-frame aspect-[16/9] border" style="border-color: var(--border-subtle);">
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={t(project.title, locale)}
+            transition:name={`project-visual-${project.slug}`}
+            class="w-full h-full object-cover"
+          />
+        ) : (
+          <div
+            transition:name={`project-visual-${project.slug}`}
+            class="w-full h-full flex flex-col items-center justify-center gap-4 p-10 text-center"
+            style="background: radial-gradient(circle at 70% 30%, var(--glow-primary), transparent 60%), linear-gradient(145deg, #090f1d 0%, #121b2e 100%);"
+          >
+            <span
+              class="w-14 h-14 rounded-2xl inline-flex items-center justify-center"
+              style="background-color: rgba(14,21,35,0.9); color: #ecc882; border: 1px solid rgba(236,200,130,0.4);"
+            >
+              <Icon name={project.icon} class="w-7 h-7" />
+            </span>
+            <p class="font-mono-tech text-sm tracking-widest uppercase" style="color: #ecc882;">
+              {t(project.subtitle, locale)}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <!-- Impact Metrics Strip -->
+      <dl
+        class="grid grid-cols-1 sm:grid-cols-3 gap-5 p-6 sm:p-8 rounded-2xl"
+        style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);"
+      >
+        {
+          project.metrics.map((m) => (
+            <div class="space-y-1">
+              <dt class="font-display font-bold text-3xl sm:text-4xl" style="color: var(--accent-primary);">
+                {m.value}
+              </dt>
+              <dd class="text-sm" style="color: var(--text-secondary);">
+                {t(m.label, locale)}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <!-- Technical Deep Dive Sections -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section class="surface-card p-6 space-y-3">
+          <p class="inline-flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-secondary);">
+            <Icon name="shield-check" class="w-4 h-4" />
+            <span>01 // {copy.projects.challengeTitle}</span>
+          </p>
+          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+            {t(project.challenge, locale)}
+          </p>
+        </section>
+
+        <section class="surface-card p-6 space-y-3">
+          <p class="inline-flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">
+            <Icon name="layers" class="w-4 h-4" />
+            <span>02 // {copy.projects.architectureTitle}</span>
+          </p>
+          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+            {t(project.architecture, locale)}
+          </p>
+        </section>
+
+        <section class="surface-card p-6 space-y-3">
+          <p class="inline-flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider" style="color: var(--status-online);">
+            <Icon name="sparkles" class="w-4 h-4" />
+            <span>03 // {copy.projects.impactTitle}</span>
+          </p>
+          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+            {t(project.impact, locale)}
+          </p>
+        </section>
+      </div>
+
+      <!-- Core Stack -->
+      <section class="space-y-4 pt-2">
+        <h2 class="font-mono-tech text-xs uppercase tracking-widest font-semibold" style="color: var(--text-muted);">
+          {copy.projects.stackLabel}
+        </h2>
+        <ul class="flex flex-wrap gap-2.5">
+          {
+            project.stack.map((tech) => (
+              <li
+                class="font-mono-tech text-xs sm:text-sm px-3.5 py-1.5 rounded-lg"
+                style="background-color: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle);"
+              >
+                {tech}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- Next Case Study Card -->
+      <div class="pt-8 border-t" style="border-color: var(--border-subtle);">
+        <a
+          href={nextHref}
+          class="surface-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+        >
+          <div class="space-y-1">
+            <p class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--accent-primary);">
+              {copy.projects.nextProject}
+            </p>
+            <p class="font-display font-bold text-xl sm:text-2xl" style="color: var(--text-primary);">
+              {t(nextProject.title, locale)}
+            </p>
+          </div>
+          <span
+            class="transition-transform duration-300 group-hover:translate-x-1.5"
+            style="color: var(--accent-primary);"
+          >
+            <Icon name="arrow-right" class="w-6 h-6" />
+          </span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <Footer locale={locale} />
+</BaseLayout>

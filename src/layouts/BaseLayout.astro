@@ -1,0 +1,114 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { profile, type Locale } from '@/data/profile';
+import { ui, t } from '@/data/i18n';
+import CommandPalette from '@/components/CommandPalette';
+import '@/styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+}
+
+const {
+  locale,
+  title = `${profile.identity.name} — ${t(profile.identity.role, locale)}`,
+  description = t(profile.identity.subheadline, locale),
+} = Astro.props;
+
+const copy = ui[locale];
+const defaultPalette = profile.defaultPalette;
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark" data-palette={defaultPalette}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#070b14" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <title>{title}</title>
+
+    <!-- Crisp Architectural Typography: Space Grotesk (Display) + Plus Jakarta Sans (Body AAA) + JetBrains Mono (Specs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Favicon SVG inline (MT Monogram - Crimson Midnight) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23ecc882' stroke-width='2.5'/%3E%3Cpath d='M16 44 V20 L26 34 L36 20 V44 M40 22 H52 M46 22 V44' fill='none' stroke='%23f0f4f8' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='50' r='3' fill='%237c1d2e'/%3E%3C/svg%3E"
+    />
+
+    <ClientRouter />
+
+    <!-- Zero-FOUC Theme & Palette Hydration (preserved across Astro View Transitions) -->
+    <script is:inline define:vars={{ defaultPalette }}>
+      (function applySavedPreferences() {
+        try {
+          const savedTheme = localStorage.getItem('portfolio-theme');
+          const prefersLight =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          const theme = savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : prefersLight
+              ? 'light'
+              : 'dark';
+          const savedPalette = localStorage.getItem('portfolio-palette') || defaultPalette;
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-palette', savedPalette);
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-palette', defaultPalette);
+        }
+      })();
+
+      document.addEventListener('astro:after-swap', () => {
+        try {
+          const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
+          const savedPalette = localStorage.getItem('portfolio-palette') || defaultPalette;
+          document.documentElement.setAttribute('data-theme', savedTheme);
+          document.documentElement.setAttribute('data-palette', savedPalette);
+        } catch {}
+      });
+    </script>
+  </head>
+
+  <body class="antialiased selection:bg-[var(--accent-surface)] selection:text-[var(--accent-on-surface)]">
+    <!-- WCAG Accessibility Skip Link -->
+    <a href="#main-content" class="skip-link">{copy.skipToContent}</a>
+
+    <!-- Scroll Progress Indicator Rail -->
+    <div class="scroll-rail" aria-hidden="true">
+      <div id="scroll-rail-fill" class="scroll-rail-fill"></div>
+    </div>
+
+    <slot />
+
+    <!-- Interactive Ctrl+K / Cmd+K Command Palette (React Island) -->
+    <CommandPalette client:idle locale={locale} />
+
+    <!-- Live Status Toast Feedback (Accessible ARIA Live Region) -->
+    <div
+      id="global-toast"
+      class="toast-pill font-medium text-sm"
+      role="status"
+      aria-live="polite"
+      data-visible="false"
+    >
+    </div>
+
+    <!-- Core Motion & Creative Parallax Engine -->
+    <script>
+      import '@/scripts/motion';
+    </script>
+  </body>
+</html>

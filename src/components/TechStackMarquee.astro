@@ -1,0 +1,143 @@
+---
+import { profile, type Locale } from '@/data/profile';
+import { ui } from '@/data/i18n';
+import TechLogo from '@/components/TechLogo.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui[locale].stack;
+const topRow = profile.techMarquee.rowLeft;
+const bottomRow = profile.techMarquee.rowRight;
+---
+
+<div
+  data-tech-marquee
+  data-paused="false"
+  aria-label={copy.marqueeLabel}
+  class="space-y-4"
+>
+  <!-- Accessible WCAG 2.2.2 Pause / Resume Control -->
+  <div class="flex items-center justify-between gap-4">
+    <span class="font-mono-tech text-[11px] uppercase tracking-[0.18em]" style="color: var(--text-muted);">
+      ← {topRow.length + bottomRow.length} TECH STACK →
+    </span>
+
+    <button
+      type="button"
+      data-marquee-toggle
+      data-label-pause={copy.pauseRibbon}
+      data-label-resume={copy.resumeRibbon}
+      aria-pressed="false"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono-tech text-xs font-semibold cursor-pointer transition-colors"
+      style="background-color: var(--bg-base); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+    >
+      <svg data-icon-pause class="w-3.5 h-3.5 text-[var(--accent-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="6" y="4" width="4" height="16" rx="1" />
+        <rect x="14" y="4" width="4" height="16" rx="1" />
+      </svg>
+      <svg data-icon-play class="hidden w-3.5 h-3.5 text-[var(--accent-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polygon points="6 3 20 12 6 21 6 3" />
+      </svg>
+      <span data-marquee-label>{copy.pauseRibbon}</span>
+    </button>
+  </div>
+
+  <!-- Double Opposing Seamless Ribbon Stage -->
+  <div class="marquee-shell space-y-3.5 py-2">
+    <!-- Row 1: Right -> Left -->
+    <div class="marquee-viewport">
+      <div class="marquee-track marquee-track-left">
+        <ul class="marquee-group">
+          {
+            topRow.map((tech) => (
+              <li class="tech-ribbon-pill">
+                <span class="tech-ribbon-icon">
+                  <TechLogo id={tech.id} class="w-4 h-4" />
+                </span>
+                <span class="font-medium text-xs sm:text-sm whitespace-nowrap">{tech.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="marquee-group" aria-hidden="true">
+          {
+            topRow.map((tech) => (
+              <li class="tech-ribbon-pill">
+                <span class="tech-ribbon-icon">
+                  <TechLogo id={tech.id} class="w-4 h-4" />
+                </span>
+                <span class="font-medium text-xs sm:text-sm whitespace-nowrap">{tech.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Row 2: Left -> Right -->
+    <div class="marquee-viewport">
+      <div class="marquee-track marquee-track-right">
+        <ul class="marquee-group">
+          {
+            bottomRow.map((tech) => (
+              <li class="tech-ribbon-pill tech-ribbon-pill-alt">
+                <span class="tech-ribbon-icon-alt">
+                  <TechLogo id={tech.id} class="w-4 h-4" />
+                </span>
+                <span class="font-medium text-xs sm:text-sm whitespace-nowrap">{tech.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="marquee-group" aria-hidden="true">
+          {
+            bottomRow.map((tech) => (
+              <li class="tech-ribbon-pill tech-ribbon-pill-alt">
+                <span class="tech-ribbon-icon-alt">
+                  <TechLogo id={tech.id} class="w-4 h-4" />
+                </span>
+                <span class="font-medium text-xs sm:text-sm whitespace-nowrap">{tech.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function bindTechMarqueeControls() {
+    document.querySelectorAll<HTMLElement>('[data-tech-marquee]').forEach((root) => {
+      const btn = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+      if (!btn || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      const pauseIcon = btn.querySelector<SVGElement>('[data-icon-pause]');
+      const playIcon = btn.querySelector<SVGElement>('[data-icon-play]');
+      const labelEl = btn.querySelector<HTMLElement>('[data-marquee-label]');
+
+      btn.addEventListener('click', () => {
+        const isPaused = root.getAttribute('data-paused') === 'true';
+        const nextPaused = !isPaused;
+        root.setAttribute('data-paused', nextPaused ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', nextPaused ? 'true' : 'false');
+
+        if (pauseIcon && playIcon) {
+          pauseIcon.classList.toggle('hidden', nextPaused);
+          playIcon.classList.toggle('hidden', !nextPaused);
+        }
+        if (labelEl) {
+          labelEl.textContent = nextPaused
+            ? btn.getAttribute('data-label-resume') || 'Resume'
+            : btn.getAttribute('data-label-pause') || 'Pause';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', bindTechMarqueeControls);
+</script>

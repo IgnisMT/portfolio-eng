@@ -1,0 +1,86 @@
+---
+import { profile, type Locale } from '@/data/profile';
+import { ui } from '@/data/i18n';
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui[locale];
+const year = new Date().getFullYear();
+---
+
+<footer
+  class="border-t py-12"
+  style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+>
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-display font-bold text-base" style="color: var(--text-primary);">
+          © {year} {profile.identity.fullName}
+        </span>
+        <span
+          class="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
+          style="background-color: var(--bg-elevated); color: var(--status-online); border: 1px solid var(--border-subtle);"
+        >
+          <Icon name="shield-check" class="w-3.5 h-3.5" />
+          <span>{copy.footer.wcagBadge}</span>
+        </span>
+      </div>
+      <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+        {copy.footer.builtWith}
+      </p>
+      <p class="inline-flex items-center gap-1.5 font-mono-tech text-[11px]" style="color: var(--text-muted);">
+        <Icon name="map-pin" class="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+        <span>{profile.identity.location.city} · {profile.identity.location.coordinates}</span>
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <a
+        href={profile.contact.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center w-10 h-10 rounded-xl transition-colors"
+        style="background-color: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle);"
+        aria-label="GitHub (IgnisMT)"
+      >
+        <Icon name="github" class="w-4 h-4" />
+      </a>
+      <a
+        href={profile.contact.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center w-10 h-10 rounded-xl transition-colors"
+        style="background-color: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle);"
+        aria-label="LinkedIn"
+      >
+        <Icon name="linkedin" class="w-4 h-4" />
+      </a>
+      <button
+        type="button"
+        id="back-to-top-btn"
+        data-magnetic
+        class="btn-secondary text-xs py-2.5 px-4"
+      >
+        <span>{copy.footer.backToTop}</span>
+        <Icon name="arrow-up" class="w-3.5 h-3.5" />
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function bindBackToTop() {
+    const btn = document.getElementById('back-to-top-btn');
+    if (!btn || btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+  document.addEventListener('astro:page-load', bindBackToTop);
+</script>

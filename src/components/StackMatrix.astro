@@ -1,0 +1,100 @@
+---
+import { profile, type Locale } from '@/data/profile';
+import { ui, t } from '@/data/i18n';
+import Icon from '@/components/Icon.astro';
+import TechStackMarquee from '@/components/TechStackMarquee.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui[locale];
+---
+
+<section
+  id="stack"
+  class="py-24 sm:py-32 border-y relative"
+  style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+>
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
+    <div class="max-w-2xl space-y-4" data-reveal>
+      <p class="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.2em] font-semibold" style="color: var(--accent-secondary);">
+        <Icon name="code" class="w-4 h-4" />
+        <span>{copy.stack.eyebrow}</span>
+      </p>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12]" style="color: var(--text-primary);">
+        {copy.stack.title}
+      </h2>
+      <p class="text-base sm:text-lg leading-relaxed" style="color: var(--text-secondary);">
+        {copy.stack.subtitle}
+      </p>
+    </div>
+
+    <!-- Double Opposing Tech-Stack Ribbon (← & →) with WCAG AAA Pause Control -->
+    <div data-reveal>
+      <TechStackMarquee locale={locale} />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7">
+      {
+        profile.stackDomains.map((domain, idx) => (
+          <div
+            data-reveal
+            data-reveal-delay={String(idx * 0.06)}
+            class="surface-card p-6 sm:p-7 space-y-5"
+            style="background-color: var(--bg-base);"
+          >
+            <div class="flex items-start gap-3.5 pb-4 border-b" style="border-color: var(--border-subtle);">
+              <span
+                class="w-10 h-10 rounded-xl inline-flex items-center justify-center shrink-0 mt-0.5"
+                style="background-color: var(--bg-elevated); color: var(--accent-primary); border: 1px solid var(--border-strong);"
+              >
+                <Icon name={domain.icon} class="w-5 h-5" />
+              </span>
+              <div class="space-y-1">
+                <h3 class="font-display font-bold text-xl" style="color: var(--text-primary);">
+                  {t(domain.title, locale)}
+                </h3>
+                <p class="text-sm" style="color: var(--text-muted);">
+                  {t(domain.subtitle, locale)}
+                </p>
+              </div>
+            </div>
+
+            <ul class="space-y-2.5">
+              {
+                domain.items.map((item) => (
+                  <li class="flex items-start gap-3 p-3 rounded-xl transition-colors duration-200 hover:bg-[var(--bg-elevated)]">
+                    <Icon
+                      name="check-circle"
+                      class="w-4 h-4 mt-1 text-[var(--accent-primary)]"
+                    />
+                    <div class="space-y-0.5 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-semibold text-sm sm:text-base" style="color: var(--text-primary);">
+                          {item.name}
+                        </span>
+                        {item.core && (
+                          <span
+                            class="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold"
+                            style="background-color: var(--accent-primary-soft); color: var(--accent-primary); border: 1px solid var(--border-strong);"
+                          >
+                            {copy.stack.coreBadge}
+                          </span>
+                        )}
+                      </div>
+                      <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+                        {t(item.context, locale)}
+                      </p>
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

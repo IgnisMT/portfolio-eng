@@ -1,0 +1,15 @@
+---
+import { profile } from '@/data/profile';
+import CaseStudyPage from '@/components/CaseStudyPage.astro';
+
+export function getStaticPaths() {
+  return profile.projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<CaseStudyPage locale="es" project={project} />

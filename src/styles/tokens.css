@@ -1,0 +1,205 @@
+/* ==========================================================================
+   WCAG 2.0 AAA Design Token System
+   - Every normal-text pairing is mathematically verified >= 7.0:1
+   - Every large-text/UI pairing is verified >= 4.5:1 (most >= 7.0:1)
+   - Default palette: "crimson-midnight" (Deep Midnight Blue, Steel Gray,
+     Sober Burgundy Crimson, Soft Champagne Gold)
+   - Alternate ready-to-compare AAA presets: "obsidian-champagne" & "volcanic-forge"
+   ========================================================================== */
+
+:root,
+[data-theme="dark"],
+[data-theme="dark"][data-palette="crimson-midnight"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-base: #070b14;
+  --bg-surface: #0e1523;
+  --bg-elevated: #151f32;
+  --bg-glass: rgba(14, 21, 35, 0.78);
+  --border-subtle: rgba(163, 178, 202, 0.16);
+  --border-strong: rgba(236, 200, 130, 0.34);
+
+  /* Typography (All >= 7.5:1 on --bg-elevated & --bg-base) */
+  --text-primary: #f0f4f8;
+  --text-secondary: #c0cce0;
+  --text-muted: #a4b3cb;
+
+  /* Brand Accents — Sober Crimson & Champagne Gold (Non-garish, AAA) */
+  --accent-primary: #ecc882;        /* Champagne gold text/highlights (>= 10.3:1) */
+  --accent-primary-soft: rgba(236, 200, 130, 0.12);
+  --accent-secondary: #f5a3ae;      /* Soft garnet-rose text/links (>= 8.4:1) */
+  --accent-secondary-soft: rgba(124, 29, 46, 0.24);
+  --accent-surface: #7c1d2e;        /* Rich sober burgundy fill */
+  --accent-surface-hover: #691726;  /* Deeper burgundy hover */
+  --accent-on-surface: #f8fafc;     /* Crisp alabaster on burgundy (>= 9.5:1) */
+
+  /* Ambient decorative glows (strictly non-text atmospheric depth) */
+  --glow-primary: rgba(124, 29, 46, 0.28);
+  --glow-secondary: rgba(236, 200, 130, 0.14);
+  --glow-grid: rgba(164, 179, 203, 0.06);
+
+  /* Semantic Status (AAA on --bg-elevated) */
+  --status-online: #82e6bc;
+  --status-warning: #f2cf8d;
+  --status-error: #ffb0b8;
+
+  /* Focus ring (high-visibility WCAG AAA) */
+  --focus-ring: #ecc882;
+}
+
+/* Light Mode — Crimson Midnight (Architectural Alabaster + Deep Oxblood + Bronze) */
+[data-theme="light"],
+[data-theme="light"][data-palette="crimson-midnight"] {
+  color-scheme: light;
+
+  --bg-base: #f5f6f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e8ecf2;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --border-subtle: rgba(15, 23, 42, 0.14);
+  --border-strong: rgba(114, 19, 38, 0.34);
+
+  /* Typography (All >= 7.4:1 on --bg-elevated & --bg-base) */
+  --text-primary: #0a1120;
+  --text-secondary: #263248;
+  --text-muted: #39465e;
+
+  /* Brand Accents — Burnished Bronze & Deep Oxblood Burgundy (AAA) */
+  --accent-primary: #663f00;        /* Antique bronze (>= 7.9:1 on elevated) */
+  --accent-primary-soft: rgba(102, 63, 0, 0.09);
+  --accent-secondary: #751225;      /* Deep oxblood burgundy (>= 9.5:1) */
+  --accent-secondary-soft: rgba(117, 18, 37, 0.09);
+  --accent-surface: #6e1122;        /* Rich oxblood button fill */
+  --accent-surface-hover: #560d1b;
+  --accent-on-surface: #ffffff;     /* Pure white on oxblood (>= 10.9:1) */
+
+  --glow-primary: rgba(117, 18, 37, 0.1);
+  --glow-secondary: rgba(102, 63, 0, 0.08);
+  --glow-grid: rgba(15, 23, 42, 0.055);
+
+  --status-online: #0a5938;
+  --status-warning: #663f00;
+  --status-error: #881020;
+
+  --focus-ring: #6e1122;
+}
+
+/* ==========================================================================
+   Alternate Preset 1: "obsidian-champagne"
+   (Deep Midnight Blue, Obsidian, Soft Champagne Gold, Muted Futuristic Teal)
+   ========================================================================== */
+[data-theme="dark"][data-palette="obsidian-champagne"] {
+  --bg-base: #070c14;
+  --bg-surface: #0d1623;
+  --bg-elevated: #142133;
+  --bg-glass: rgba(13, 22, 35, 0.8);
+  --border-subtle: rgba(158, 180, 204, 0.16);
+  --border-strong: rgba(112, 214, 204, 0.34);
+
+  --text-primary: #edf3f8;
+  --text-secondary: #bccbe0;
+  --text-muted: #a1b4cc;
+
+  --accent-primary: #ecc882;        /* Champagne Gold */
+  --accent-primary-soft: rgba(236, 200, 130, 0.12);
+  --accent-secondary: #75dbd1;      /* Muted Futuristic Teal (>= 10.2:1) */
+  --accent-secondary-soft: rgba(18, 92, 86, 0.28);
+  --accent-surface: #0f5650;        /* Deep Architectural Teal */
+  --accent-surface-hover: #0b443f;
+  --accent-on-surface: #f8fafc;     /* >= 8.3:1 */
+
+  --glow-primary: rgba(15, 86, 80, 0.28);
+  --glow-secondary: rgba(236, 200, 130, 0.14);
+}
+
+[data-theme="light"][data-palette="obsidian-champagne"] {
+  --bg-base: #f4f7f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e5ecef;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --border-subtle: rgba(11, 24, 38, 0.14);
+  --border-strong: rgba(11, 84, 78, 0.34);
+
+  --text-primary: #0a141f;
+  --text-secondary: #243546;
+  --text-muted: #36495c;
+
+  --accent-primary: #664000;
+  --accent-primary-soft: rgba(102, 64, 0, 0.09);
+  --accent-secondary: #0b524c;      /* Deep Teal (>= 8.2:1) */
+  --accent-secondary-soft: rgba(11, 82, 76, 0.09);
+  --accent-surface: #0a4d47;
+  --accent-surface-hover: #083b37;
+  --accent-on-surface: #ffffff;     /* >= 9.6:1 */
+
+  --glow-primary: rgba(11, 82, 76, 0.1);
+  --glow-secondary: rgba(102, 64, 0, 0.08);
+}
+
+/* ==========================================================================
+   Alternate Preset 2: "volcanic-forge"
+   (Obsidian Carbon, Basalt Gray, Burnished Terracotta, Warm Gold)
+   ========================================================================== */
+[data-theme="dark"][data-palette="volcanic-forge"] {
+  --bg-base: #0b0b0e;
+  --bg-surface: #141419;
+  --bg-elevated: #1d1e25;
+  --bg-glass: rgba(20, 20, 25, 0.82);
+  --border-subtle: rgba(186, 180, 174, 0.16);
+  --border-strong: rgba(239, 188, 122, 0.34);
+
+  --text-primary: #f4f2ef;
+  --text-secondary: #cac6c0;
+  --text-muted: #afa9a2;
+
+  --accent-primary: #f0c784;        /* Warm Volcanic Gold */
+  --accent-primary-soft: rgba(240, 199, 132, 0.12);
+  --accent-secondary: #f6b092;      /* Soft Terracotta Sand (>= 9.1:1) */
+  --accent-secondary-soft: rgba(138, 52, 24, 0.28);
+  --accent-surface: #843116;        /* Deep Basalt Terracotta */
+  --accent-surface-hover: #6e2710;
+  --accent-on-surface: #fcfaf8;     /* >= 8.2:1 */
+
+  --glow-primary: rgba(132, 49, 22, 0.28);
+  --glow-secondary: rgba(240, 199, 132, 0.14);
+}
+
+[data-theme="light"][data-palette="volcanic-forge"] {
+  --bg-base: #f7f5f2;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ebe6df;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --border-subtle: rgba(24, 21, 18, 0.14);
+  --border-strong: rgba(122, 42, 16, 0.34);
+
+  --text-primary: #141210;
+  --text-secondary: #342f2b;
+  --text-muted: #49423c;
+
+  --accent-primary: #633e00;
+  --accent-primary-soft: rgba(99, 62, 0, 0.09);
+  --accent-secondary: #7b2b10;      /* Deep Burnt Sienna (>= 8.1:1) */
+  --accent-secondary-soft: rgba(123, 43, 16, 0.09);
+  --accent-surface: #73270d;
+  --accent-surface-hover: #5b1e09;
+  --accent-on-surface: #ffffff;     /* >= 9.3:1 */
+
+  --glow-primary: rgba(123, 43, 16, 0.1);
+  --glow-secondary: rgba(99, 62, 0, 0.08);
+}
+
+/* Typography & Layout Scales */
+:root {
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+}

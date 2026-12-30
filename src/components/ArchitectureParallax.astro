@@ -1,0 +1,113 @@
+---
+import { profile, type Locale } from '@/data/profile';
+import { ui, t } from '@/data/i18n';
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui[locale];
+---
+
+<section id="architecture" class="py-24 sm:py-32 relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+      <!-- Left Sticky Narrative Column -->
+      <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-6" data-reveal>
+        <p class="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.2em] font-semibold" style="color: var(--accent-secondary);">
+          <Icon name="cpu" class="w-4 h-4" />
+          <span>{copy.architecture.eyebrow}</span>
+        </p>
+
+        <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12]" style="color: var(--text-primary);">
+          {copy.architecture.title}
+        </h2>
+
+        <p class="text-base sm:text-lg leading-relaxed" style="color: var(--text-secondary);">
+          {copy.architecture.subtitle}
+        </p>
+
+        <!-- Tactile Depth Indicator Pill -->
+        <div
+          class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-mono-tech text-xs"
+          style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--accent-primary);"
+        >
+          <Icon name="layers" class="w-4 h-4" />
+          <span>{copy.architecture.depthHint}</span>
+        </div>
+
+        <!-- Visual Vertical Layer Blueprint Legend -->
+        <div class="hidden lg:block pt-4">
+          <div class="pl-4 border-l-2 space-y-3" style="border-color: var(--border-strong);">
+            {
+              profile.architectureLayers.map((layer) => (
+                <div class="flex items-center gap-3 text-xs font-mono-tech" style="color: var(--text-muted);">
+                  <Icon name={layer.icon} class="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                  <span style="color: var(--accent-primary);">{layer.layerCode.split(' ')[0]}</span>
+                  <span>{t(layer.title, locale)}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Creative Parallax Stage: Exploded 3D Architecture Stack -->
+      <div data-arch-stage class="lg:col-span-7 arch-stage relative space-y-5">
+        <div
+          class="hidden sm:block absolute left-8 top-10 bottom-10 w-px pointer-events-none"
+          style="background: linear-gradient(to bottom, var(--accent-primary), var(--accent-surface), var(--accent-primary)); opacity: 0.45;"
+          aria-hidden="true"
+        ></div>
+
+        {
+          profile.architectureLayers.map((layer) => (
+            <article
+              data-arch-plane
+              class="arch-plane surface-card rounded-2xl p-6 sm:p-7 relative"
+            >
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="space-y-3 flex-1">
+                  <div class="flex items-center gap-3">
+                    <span
+                      class="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0"
+                      style="background-color: var(--accent-surface); color: var(--accent-on-surface);"
+                    >
+                      <Icon name={layer.icon} class="w-4 h-4" />
+                    </span>
+                    <span class="font-mono-tech text-xs tracking-wider uppercase font-semibold" style="color: var(--accent-primary);">
+                      {layer.layerCode}
+                    </span>
+                  </div>
+
+                  <h3 class="font-display font-bold text-xl sm:text-2xl" style="color: var(--text-primary);">
+                    {t(layer.title, locale)}
+                  </h3>
+
+                  <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+                    {t(layer.description, locale)}
+                  </p>
+                </div>
+              </div>
+
+              <ul class="flex flex-wrap gap-2 mt-5 pt-4 border-t" style="border-color: var(--border-subtle);">
+                {
+                  layer.specs.map((spec) => (
+                    <li
+                      class="font-mono-tech text-xs px-2.5 py-1 rounded-md"
+                      style="background-color: var(--bg-base); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+                    >
+                      {spec}
+                    </li>
+                  ))
+                }
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
