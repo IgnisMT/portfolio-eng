@@ -195,47 +195,34 @@ function initActiveSectionObserver() {
 }
 
 function initOptionalAmbientVideos(prefersReduced: boolean) {
-  // Gracefully show ambient videos only if user drops their Google Flow MP4/WebM into /public/videos/
   const videos = document.querySelectorAll<HTMLVideoElement>('video[data-optional-video]');
   videos.forEach((video) => {
-    let loaded = false;
-    const onReady = () => {
-      loaded = true;
-      video.classList.remove('opacity-0');
-      video.classList.add('opacity-100');
-      if (prefersReduced) {
-        video.pause();
-      } else {
-        video.play().catch(() => {});
-      }
-    };
-    const onError = () => {
-      video.remove();
-    };
-    if (video.readyState >= 2) {
-      onReady();
-    } else {
-      video.addEventListener('canplay', onReady, { once: true });
-      video.addEventListener('error', onError, { once: true });
+    video.muted = true;
+    if (prefersReduced) {
+      video.pause();
+      return;
     }
+
+    const tryPlay = () => {
+      video.play().catch(() => {});
+    };
+
+    tryPlay();
 
     const io = new IntersectionObserver(
       (entries) => {
-        if (!loaded || prefersReduced) return;
         if (entries[0]?.isIntersecting) {
-          video.play().catch(() => {});
+          tryPlay();
         } else {
           video.pause();
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
     io.observe(video);
 
     activeCleanups.push(() => {
       io.disconnect();
-      video.removeEventListener('canplay', onReady);
-      video.removeEventListener('error', onError);
       video.pause();
     });
   });
@@ -254,7 +241,7 @@ function initCinematicApertureMedia(prefersReduced: boolean) {
 
   let userPaused = prefersReduced;
   let inViewport = false;
-  let hasRealVideo = false;
+  let hasRealVideo = Boolean(video);
   let rafId = 0;
   let time = 0;
 
@@ -437,35 +424,48 @@ function initCinematicApertureMedia(prefersReduced: boolean) {
     if (rafId) window.cancelAnimationFrame(rafId);
   });
 
-  // Auto-detect real Google Flow MP4 (showcase-reel.mp4 -> hero-ambient.mp4 -> Canvas preview)
+  // Real video plays immediately; falls back to hero-ambient.mp4 or 60fps Canvas only on error
   if (video) {
+    video.muted = true;
     let triedFallback = false;
-    const onVideoReady = () => {
-      hasRealVideo = true;
-      win.setAttribute('data-mode', 'video');
-      video.classList.remove('opacity-0');
-      video.classList.add('opacity-100');
-      if (canvas) canvas.style.display = 'none';
-      if (statusBadge && statusText) {
-        statusText.textContent = statusBadge.getAttribute('data-label-video') || 'LIVE VIDEO';
+
+    const activateCanvasFallback = () => {
+      hasRealVideo = false;
+      win.setAttribute('data-mode', 'preview');
+      video.remove();
+      if (canvas) {
+        canvas.classList.remove('hidden');
+        canvas.classList.add('block');
+        resizeCanvas();
+        drawCanvasFrame(0);
       }
-      if (dropHint) dropHint.style.display = 'none';
+      if (statusBadge && statusText) {
+        statusText.textContent = statusBadge.getAttribute('data-label-preview') || '60FPS PREVIEW';
+      }
+      if (dropHint) dropHint.classList.remove('hidden');
       syncPlayback();
     };
+
     const onVideoMissing = () => {
       const fallbackSrc = video.getAttribute('data-fallback-src');
       if (!triedFallback && fallbackSrc) {
         triedFallback = true;
         video.src = fallbackSrc;
         video.load();
+        if (!userPaused) video.play().catch(() => {});
         return;
       }
-      video.remove();
+      activateCanvasFallback();
     };
-    video.addEventListener('canplay', onVideoReady, { once: true });
+
+    if (!userPaused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+
     video.addEventListener('error', onVideoMissing);
     activeCleanups.push(() => {
-      video.removeEventListener('canplay', onVideoReady);
       video.removeEventListener('error', onVideoMissing);
       video.pause();
     });

@@ -79,7 +79,21 @@ const filterTabs = [
                   class="block aperture-frame aspect-[16/10] group focus-visible:outline-none"
                   aria-label={`${copy.projects.viewCase}: ${t(project.title, locale)}`}
                 >
-                  {project.image ? (
+                  {project.video ? (
+                    <video
+                      data-optional-video
+                      data-aperture-media
+                      src={project.video}
+                      poster={project.image}
+                      autoplay
+                      muted
+                      loop
+                      playsinline
+                      preload="auto"
+                      transition:name={`project-visual-${project.slug}`}
+                      class="aperture-media relative z-[1]"
+                    ></video>
+                  ) : project.image ? (
                     <img
                       src={project.image}
                       alt={t(project.title, locale)}
@@ -291,20 +305,6 @@ const filterTabs = [
                         </rect>
                       </svg>
                     </div>
-                  )}
-
-                  {project.video && (
-                    <video
-                      data-optional-video
-                      data-aperture-media
-                      src={project.video}
-                      autoplay
-                      muted
-                      loop
-                      playsinline
-                      preload="metadata"
-                      class="aperture-media opacity-0 transition-opacity duration-700 absolute inset-0"
-                    ></video>
                   )}
 
                   <!-- Year + Domain Icon Badge Inside Aperture -->

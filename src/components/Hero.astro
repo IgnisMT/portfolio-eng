@@ -14,15 +14,32 @@ const cvHref = locale === 'es' ? profile.contact.cvUrlEs : profile.contact.cvUrl
 
 <section
   data-hero-section
-  class="relative min-h-[96vh] pt-28 pb-20 lg:pt-36 lg:pb-28 flex items-center overflow-hidden"
+  class="relative isolate min-h-[96vh] pt-28 pb-20 lg:pt-36 lg:pb-28 flex items-center overflow-hidden"
 >
-  <!-- PLANE 1 (0.2x Parallax): Atmospheric Architectural Horizon + Optional Google Flow Video -->
+  <!-- PLANE 1 (0.2x Parallax): Atmospheric Architectural Horizon + Google Flow Video -->
   <div
     data-hero-layer="bg"
-    class="absolute inset-0 -z-10 pointer-events-none select-none overflow-hidden"
+    class="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
     aria-hidden="true"
   >
-    <div class="absolute inset-0 bg-architectural-grid opacity-80"></div>
+    <!-- Seamless Google Flow Ambient Video (/public/videos/hero-ambient.mp4) -->
+    <video
+      data-optional-video
+      src={profile.contact.heroVideoPath}
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      class="absolute inset-0 w-full h-full object-cover hero-ambient-video"
+    ></video>
+
+    <!-- Directional Readability Scrim (keeps left text > 14:1 WCAG AAA while video shines on right) -->
+    <div
+      class="absolute inset-0 hero-video-scrim"
+    ></div>
+
+    <div class="absolute inset-0 bg-architectural-grid opacity-45"></div>
 
     <!-- Restrained Crimson Midnight Volumetric Depth -->
     <div
@@ -34,28 +51,15 @@ const cvHref = locale === 'es' ? profile.contact.cvUrlEs : profile.contact.cvUrl
       style="background: radial-gradient(circle, var(--glow-secondary) 0%, transparent 70%);"
     ></div>
 
-    <!-- Seamless Google Flow Ambient Video (/public/videos/hero-ambient.mp4) -->
-    <video
-      data-optional-video
-      src={profile.contact.heroVideoPath}
-      autoplay
-      muted
-      loop
-      playsinline
-      preload="metadata"
-      class="opacity-0 transition-opacity duration-1000 absolute inset-0 w-full h-full object-cover"
-      style="filter: saturate(0.85) brightness(0.42);"
-    ></video>
-
     <!-- Bottom Fade Mask for Seamless Section Continuity -->
     <div
       class="absolute inset-x-0 bottom-0 h-44"
-      style="background: linear-gradient(to top, var(--bg-base) 10%, transparent 100%);"
+      style="background: linear-gradient(to top, var(--bg-base) 12%, transparent 100%);"
     ></div>
   </div>
 
   <!-- MAIN HERO GRID -->
-  <div class="max-w-7xl mx-auto px-5 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+  <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
     <!-- PLANE 2 (0.45x Parallax): Narrative & High-Impact Value Proposition -->
     <div data-hero-layer="mid" class="lg:col-span-7 space-y-7">
       <!-- Live Status & Costa Rica Local Clock Pill -->
@@ -272,7 +276,7 @@ const cvHref = locale === 'es' ? profile.contact.cvUrlEs : profile.contact.cvUrl
   <!-- Subtle Scroll Depth Cue -->
   <a
     href="#projects"
-    class="hidden sm:inline-flex items-center gap-2.5 absolute bottom-7 left-1/2 -translate-x-1/2 font-mono-tech text-xs tracking-wider transition-opacity hover:opacity-100 opacity-85"
+    class="hidden sm:inline-flex items-center gap-2.5 absolute bottom-7 left-1/2 -translate-x-1/2 z-10 font-mono-tech text-xs tracking-wider transition-opacity hover:opacity-100 opacity-85"
     style="color: var(--text-muted);"
   >
     <span>{copy.hero.scrollCue}</span>
@@ -281,3 +285,30 @@ const cvHref = locale === 'es' ? profile.contact.cvUrlEs : profile.contact.cvUrl
     </svg>
   </a>
 </section>
+
+<style>
+  :global([data-theme="dark"]) .hero-ambient-video {
+    opacity: 0.62;
+    filter: saturate(0.95) brightness(0.75);
+  }
+  :global([data-theme="dark"]) .hero-video-scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(7, 11, 20, 0.86) 0%,
+      rgba(7, 11, 20, 0.56) 54%,
+      rgba(7, 11, 20, 0.24) 100%
+    );
+  }
+  :global([data-theme="light"]) .hero-ambient-video {
+    opacity: 0.14;
+    filter: saturate(0.6) brightness(1.05);
+  }
+  :global([data-theme="light"]) .hero-video-scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(245, 246, 248, 0.92) 0%,
+      rgba(245, 246, 248, 0.72) 55%,
+      rgba(245, 246, 248, 0.45) 100%
+    );
+  }
+</style>

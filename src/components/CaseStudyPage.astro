@@ -87,7 +87,20 @@ const nextHref =
 
       <!-- Hero Visual Frame with Shared View Transition -->
       <div class="aperture-frame aspect-[16/9] border" style="border-color: var(--border-subtle);">
-        {project.image ? (
+        {project.video ? (
+          <video
+            data-optional-video
+            src={project.video}
+            poster={project.image}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            transition:name={`project-visual-${project.slug}`}
+            class="w-full h-full object-cover"
+          ></video>
+        ) : project.image ? (
           <img
             src={project.image}
             alt={t(project.title, locale)}
