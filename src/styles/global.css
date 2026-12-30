@@ -375,6 +375,149 @@
   color: var(--accent-secondary);
 }
 
+/* Tactile Luminous Orbital Effect for Social Icon Buttons (GitHub / LinkedIn) */
+.social-orb-btn {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  transition:
+    transform 0.3s var(--ease-tactile),
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.35s var(--ease-expo);
+}
+
+.social-orb-btn::before {
+  content: "";
+  position: absolute;
+  inset: -65%;
+  z-index: -2;
+  opacity: 0;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--accent-primary) 75deg,
+    transparent 145deg,
+    var(--accent-secondary) 240deg,
+    transparent 320deg
+  );
+  transition: opacity 0.35s ease;
+  animation: orb-spin 3.4s linear infinite;
+  animation-play-state: paused;
+}
+
+.social-orb-btn::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 0%, var(--bg-elevated), var(--bg-surface));
+  transition: background 0.3s ease;
+}
+
+.social-orb-btn svg {
+  transition: transform 0.3s var(--ease-tactile), filter 0.3s ease;
+}
+
+.social-orb-btn:hover,
+.social-orb-btn:focus-visible {
+  color: var(--accent-primary);
+  border-color: var(--border-strong);
+  transform: translateY(-2px) scale(1.06);
+  box-shadow:
+    0 10px 24px -10px var(--glow-primary),
+    0 0 0 1px var(--accent-primary-soft);
+}
+
+.social-orb-btn:hover::before,
+.social-orb-btn:focus-visible::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.social-orb-btn:hover svg,
+.social-orb-btn:focus-visible svg {
+  transform: scale(1.12);
+}
+
+.social-orb-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Live Animated SVG Diagrams (3.7M SQL Server, AWS Pipeline, Enterprise Tracks) */
+.svg-flow-dash {
+  stroke-dasharray: 7 7;
+  animation: svg-dash-flow 2.2s linear infinite;
+}
+
+.svg-flow-dash-slow {
+  stroke-dasharray: 5 6;
+  animation: svg-dash-flow 3.6s linear infinite;
+}
+
+@keyframes svg-dash-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.svg-core-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svg-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes svg-breathe {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.05);
+  }
+}
+
+.svg-node-glow {
+  animation: svg-node-blink 3.4s ease-in-out infinite;
+}
+
+@keyframes svg-node-blink {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.svg-bar-pulse {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: svg-bar-wave 4.2s ease-in-out infinite;
+}
+
+@keyframes svg-bar-wave {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.86);
+  }
+}
+
 /* Reduced Motion — Full WCAG Accessibility Respect */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -382,6 +525,22 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .social-orb-btn::before {
+    animation: none !important;
+  }
+
+  .svg-flow-dash,
+  .svg-flow-dash-slow,
+  .svg-core-pulse,
+  .svg-node-glow,
+  .svg-bar-pulse {
+    animation: none !important;
+  }
+
+  .svg-motion-packet {
+    display: none;
   }
 
   .marquee-track {
