@@ -26,7 +26,13 @@ El portafolio ya está programado para detectar y reproducir videos en segundo p
 - **Prompt para Google Flow:**
   > Ultra-minimalist architectural motion backdrop, slow seamless camera drift across dark midnight navy obsidian glass planes and brushed gunmetal structures (#070B14). Hairline champagne-gold light rays (#ECC882) and subtle, restrained deep burgundy volumetric refraction (#7C1D2E) gently glide along geometric edges. Calm, serene, luxury-tech mood, slow motion, no people, no text, no neon cyberpunk clutter, shallow depth of field, 4k photorealistic 3D studio lighting.
 
-### Video 2 — Loop para Tarjeta de Proyecto IA / Telemetría (Aether)
+### Video 2 — Ventana Cinemática Expansiva (Sección Aperture Parallax)
+- **Ruta destino:** `public/videos/showcase-reel.mp4`
+- **Duración ideal:** 6–8 segundos (seamless loop), 16:9, cámara avanzando suavemente en profundidad.
+- **Prompt para Google Flow:**
+  > Cinematic slow dolly forward through a futuristic minimalist obsidian and brushed-titanium architectural corridor in deep midnight navy (#070B14). Soft volumetric ribbons of warm champagne gold (#ECC882), muted royal amethyst (#B6A6E8), and restrained deep burgundy light (#7C1D2E) drift slowly across dark glass depth planes. Serene luxury engineering atmosphere, ultra-clean studio lighting, subtle depth of field, seamless slow-motion loop, no text, no people, no neon clutter.
+
+### Video 3 — Loop para Tarjeta de Proyecto Seguridad / Criptografía (Cryptomedic)
 - **Ruta destino:** `public/videos/project-ai-ops.mp4`
 - **Duración ideal:** 5–6 segundos, 16:9.
 - **Prompt para Google Flow:**

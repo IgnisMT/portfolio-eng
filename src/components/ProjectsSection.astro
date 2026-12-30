@@ -296,13 +296,14 @@ const filterTabs = [
                   {project.video && (
                     <video
                       data-optional-video
+                      data-aperture-media
                       src={project.video}
                       autoplay
                       muted
                       loop
                       playsinline
-                      preload="none"
-                      class="opacity-0 transition-opacity duration-700 absolute inset-0 w-full h-full object-cover"
+                      preload="metadata"
+                      class="aperture-media opacity-0 transition-opacity duration-700 absolute inset-0"
                     ></video>
                   )}
 

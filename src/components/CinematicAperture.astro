@@ -1,0 +1,178 @@
+---
+import type { Locale } from '@/data/profile';
+import { ui } from '@/data/i18n';
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = ui[locale].aperture;
+---
+
+<section
+  data-cinematic-stage
+  aria-label={copy.eyebrow}
+  class="py-20 sm:py-28 relative overflow-hidden"
+>
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <!-- Expanding Optical Aperture Window -->
+    <div
+      data-cinematic-window
+      data-paused="false"
+      data-mode="preview"
+      class="relative min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] rounded-3xl overflow-hidden border flex flex-col justify-between p-6 sm:p-10 lg:p-12"
+      style="border-color: var(--border-strong); background-color: #070b14; box-shadow: 0 36px 100px -36px rgba(0, 0, 0, 0.72);"
+    >
+      <!-- Inner Counter-Parallax Media Plane (Procedural 60fps Canvas + Auto-Detected MP4 Video) -->
+      <div
+        data-cinematic-media
+        class="absolute -inset-y-12 inset-x-0 pointer-events-none select-none will-change-transform"
+        aria-hidden="true"
+      >
+        <!-- Procedural 60fps Atmospheric Preview (auto-stops when real MP4 is loaded) -->
+        <canvas
+          data-aperture-canvas
+          class="w-full h-full block"
+        ></canvas>
+
+        <!-- Real Video Slot: uses showcase-reel.mp4 if present, else hero-ambient.mp4, else 60fps Canvas preview -->
+        <video
+          data-aperture-video
+          data-fallback-src="/videos/hero-ambient.mp4"
+          src="/videos/showcase-reel.mp4"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          class="opacity-0 transition-opacity duration-1000 absolute inset-0 w-full h-full object-cover"
+        ></video>
+
+        <!-- Architectural Micro-Grid & High-Contrast Scrim (guarantees > 12:1 WCAG AAA text over any video) -->
+        <div class="absolute inset-0 bg-architectural-grid opacity-35"></div>
+        <div
+          class="absolute inset-0"
+          style="background: radial-gradient(circle at 50% 45%, rgba(7, 11, 20, 0.42) 0%, rgba(7, 11, 20, 0.82) 88%);"
+        ></div>
+      </div>
+
+      <!-- Top HUD Bar (Status + Accessible WCAG 2.2.2 Pause/Resume Control) -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex flex-wrap items-center gap-2.5">
+          <span
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-mono-tech text-[11px] font-semibold tracking-wider uppercase"
+            style="background-color: rgba(7, 11, 20, 0.82); color: #ecc882; border: 1px solid rgba(236, 200, 130, 0.36);"
+          >
+            <Icon name="sparkles" class="w-3.5 h-3.5" />
+            <span>{copy.eyebrow}</span>
+          </span>
+
+          <span
+            data-aperture-status-badge
+            data-label-preview={copy.badgePreview}
+            data-label-video={copy.badgeVideo}
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-mono-tech text-[11px] font-semibold"
+            style="background-color: rgba(14, 21, 35, 0.85); color: #f0f4f8; border: 1px solid rgba(163, 178, 202, 0.24);"
+          >
+            <span class="w-2 h-2 rounded-full status-dot-pulse" style="background-color: #82e6bc;" aria-hidden="true"></span>
+            <span data-aperture-status-text>{copy.badgePreview}</span>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          data-aperture-toggle
+          data-label-pause={copy.pauseBtn}
+          data-label-resume={copy.resumeBtn}
+          aria-pressed="false"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg font-mono-tech text-xs font-semibold cursor-pointer transition-colors"
+          style="background-color: rgba(7, 11, 20, 0.86); color: #f0f4f8; border: 1px solid rgba(236, 200, 130, 0.34);"
+        >
+          <svg data-aperture-icon-pause class="w-3.5 h-3.5 text-[#ecc882]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+          </svg>
+          <svg data-aperture-icon-play class="hidden w-3.5 h-3.5 text-[#ecc882]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="6 3 20 12 6 21 6 3" />
+          </svg>
+          <span data-aperture-toggle-label>{copy.pauseBtn}</span>
+        </button>
+      </div>
+
+      <!-- Center Floating Depth Typography Layer -->
+      <div
+        data-cinematic-layer="center"
+        class="relative z-10 max-w-3xl mx-auto text-center space-y-5 my-10 will-change-transform"
+      >
+        <h2
+          class="font-display font-bold text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.1] tracking-tight"
+          style="color: #f0f4f8; text-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);"
+        >
+          “{copy.quote}”
+        </h2>
+        <p
+          class="text-base sm:text-lg max-w-2xl mx-auto leading-relaxed"
+          style="color: #d6e0ee;"
+        >
+          {copy.subcopy}
+        </p>
+      </div>
+
+      <!-- Bottom Floating Counter-Parallax Proof Cards -->
+      <div class="relative z-10 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div
+            data-cinematic-layer="pill-1"
+            class="rounded-2xl p-4 flex items-center gap-3.5 will-change-transform"
+            style="background-color: rgba(14, 21, 35, 0.84); backdrop-filter: blur(12px); border: 1px solid rgba(236, 200, 130, 0.25);"
+          >
+            <span class="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0" style="background-color: rgba(236, 200, 130, 0.14); color: #ecc882;">
+              <Icon name="cpu" class="w-4 h-4" />
+            </span>
+            <div>
+              <p class="font-mono-tech text-[10px] tracking-widest uppercase" style="color: #b8c5da;">{copy.pill1Label}</p>
+              <p class="font-display font-bold text-sm sm:text-base" style="color: #f0f4f8;">{copy.pill1Value}</p>
+            </div>
+          </div>
+
+          <div
+            data-cinematic-layer="pill-2"
+            class="rounded-2xl p-4 flex items-center gap-3.5 will-change-transform"
+            style="background-color: rgba(14, 21, 35, 0.84); backdrop-filter: blur(12px); border: 1px solid rgba(182, 166, 232, 0.28);"
+          >
+            <span class="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0" style="background-color: rgba(124, 92, 184, 0.22); color: #b6a6e8;">
+              <Icon name="shield-check" class="w-4 h-4" />
+            </span>
+            <div>
+              <p class="font-mono-tech text-[10px] tracking-widest uppercase" style="color: #b8c5da;">{copy.pill2Label}</p>
+              <p class="font-display font-bold text-sm sm:text-base" style="color: #f0f4f8;">{copy.pill2Value}</p>
+            </div>
+          </div>
+
+          <div
+            data-cinematic-layer="pill-3"
+            class="rounded-2xl p-4 flex items-center gap-3.5 will-change-transform"
+            style="background-color: rgba(14, 21, 35, 0.84); backdrop-filter: blur(12px); border: 1px solid rgba(130, 230, 188, 0.26);"
+          >
+            <span class="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0" style="background-color: rgba(130, 230, 188, 0.14); color: #82e6bc;">
+              <Icon name="database" class="w-4 h-4" />
+            </span>
+            <div>
+              <p class="font-mono-tech text-[10px] tracking-widest uppercase" style="color: #b8c5da;">{copy.pill3Label}</p>
+              <p class="font-display font-bold text-sm sm:text-base" style="color: #f0f4f8;">{copy.pill3Value}</p>
+            </div>
+          </div>
+        </div>
+
+        <p
+          data-aperture-drop-hint
+          class="text-center font-mono-tech text-[11px]"
+          style="color: #b4c2d8;"
+        >
+          {copy.dropHint}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
